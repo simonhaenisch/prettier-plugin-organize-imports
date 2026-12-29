@@ -120,3 +120,20 @@ Foo
 
 	ts.sys.getCurrentDirectory = originalGetCurrentDir;
 });
+
+test.serial('leaves a snippet without a filepath alone, without warning', async (t) => {
+	/** @type {string[]} */
+	const warnings = [];
+	const { warn } = console;
+	console.warn = (...args) => warnings.push(args.join(' '));
+
+	try {
+		const formattedCode = await prettify('offer in offers', { parser: 'vue', filepath: undefined });
+
+		t.is(formattedCode, 'offer in offers\n');
+	} finally {
+		console.warn = warn;
+	}
+
+	t.deepEqual(warnings, []);
+});
